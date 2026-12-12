@@ -1,26 +1,28 @@
+import AuthProvider, { useAuth } from "@/context/auth";
 import { Stack, useRouter, useSegments } from "expo-router";
 import { useEffect } from "react";
 
 function Router() {
-  const usuario: null = null;
+  const { isLogado } = useAuth()
 
   const segments = useSegments();
   const router = useRouter();
 
   useEffect(() => {
-
+    console.info(`[DIRETORIO] ${segments.join("/")}`);
+    
     const isPublico = segments[0] === "(publico)";
     const isAuth = segments[1] === "(auth)";
 
-    if (!usuario && !isPublico) {
-      router.replace("/(publico)/(auth)");
+    if (!isLogado && !isPublico) {
+      router.replace("/(publico)/(auth)/login");
     }
-    
-    if(usuario && isAuth){
+
+    if (isLogado && isAuth) {
       router.replace("/(publico)/(content)")
     }
 
-  }, [usuario, segments])
+  }, [isLogado, segments])
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
@@ -32,6 +34,8 @@ function Router() {
 
 export default function RootLayout() {
   return (
-    <Router />
+    <AuthProvider>
+      <Router />
+    </AuthProvider>
   )
 }
