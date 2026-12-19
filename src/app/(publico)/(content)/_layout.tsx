@@ -9,9 +9,10 @@ function Custom(props: DrawerContentComponentProps) {
     const { isLogado, logout } = useAuth();
     const router = useRouter();
 
+    const onLogout = async () => await logout()
+
     const onPressHeader = async () => {
         if (!isLogado) router.replace("/(publico)/(auth)/login")
-        await logout()
     }
 
     return (
@@ -39,6 +40,7 @@ function Custom(props: DrawerContentComponentProps) {
             </Pressable>
             <DrawerContentScrollView {...props}>
                 <DrawerItemList {...props} />
+                <DrawerItem label={"Sair"} onPress={onLogout} {...props}/>
             </DrawerContentScrollView>
         </SafeAreaView>
     )

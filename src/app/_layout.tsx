@@ -1,6 +1,7 @@
 import AuthProvider, { useAuth } from "@/context/auth";
 import { Stack, useRouter, useSegments } from "expo-router";
 import { useEffect } from "react";
+import Toast from "react-native-toast-message";
 
 function Router() {
   const { isLogado } = useAuth()
@@ -10,7 +11,7 @@ function Router() {
 
   useEffect(() => {
     console.info(`[DIRETORIO] ${segments.join("/")}`);
-    
+
     const isPublico = segments[0] === "(publico)";
     const isAuth = segments[1] === "(auth)";
 
@@ -36,6 +37,7 @@ export default function RootLayout() {
   return (
     <AuthProvider>
       <Router />
+      <Toast /> 
     </AuthProvider>
   )
 }
