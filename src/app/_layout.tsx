@@ -12,23 +12,18 @@ function Router() {
   useEffect(() => {
     console.info(`[DIRETORIO] ${segments.join("/")}`);
 
-    const isPublico = segments[0] === "(publico)";
-    const isAuth = segments[1] === "(auth)";
-
-    if (!isLogado && !isPublico) {
-      router.replace("/(publico)/(auth)/login");
-    }
+    const isAuth = segments[0] === "(auth)";
 
     if (isLogado && isAuth) {
-      router.replace("/(publico)/(content)")
+      router.replace("/(app)")
     }
 
   }, [isLogado, segments])
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="(publico)" />
-      <Stack.Screen name="(privado)" />
+      <Stack.Screen name="(auth)" />
+      <Stack.Screen name="(app)" />
     </Stack>
   )
 }

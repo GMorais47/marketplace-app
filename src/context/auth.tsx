@@ -1,5 +1,5 @@
 import { api } from "@/service/api";
-import { createContext, ReactNode, useContext, useMemo, useState } from "react"
+import { createContext, ReactNode, useContext, useEffect, useMemo, useState } from "react"
 import Toast from "react-native-toast-message";
 import * as SecureStore from 'expo-secure-store';
 import { useRouter } from "expo-router";
@@ -14,6 +14,8 @@ interface AuthContext {
 }
 
 const Context = createContext<AuthContext>(null!);
+
+const TOKEN_KEY = "TOKEN"
 
 export default function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
     const router = useRouter();
@@ -33,12 +35,12 @@ export default function AuthProvider({ children }: Readonly<{ children: ReactNod
         const response = await api.post<{ token: string }>("/auth", body);
         console.log(response.data)
 
-        await SecureStore.setItemAsync("token", response.data!.token);
+        await SecureStore.setItemAsync(TOKEN_KEY, response.data!.token);
 
         setToken(response.data!.token);
         setUsuario({})
 
-        router.replace("/(publico)/(content)")
+        router.replace("/(app)")
     }
 
     const registro = async (formData: FormData) => {
@@ -81,8 +83,24 @@ export default function AuthProvider({ children }: Readonly<{ children: ReactNod
     const logout = async () => {
         setUsuario(null)
         setToken(null)
-        router.replace("/(publico)/(auth)/login")
+        router.replace("/(auth)/login")
     }
+
+    const sso = async () => {
+        try {
+            const token = await SecureStore.getItemAsync(TOKEN_KEY)
+
+            if (!token) return;
+
+            setToken(token);
+            setUsuario({});
+
+        } catch (error) {
+            await SecureStore.deleteItemAsync(TOKEN_KEY)
+        }
+    }
+
+    useEffect(() => { sso() }, [])
 
     return (
         <Context.Provider value={{ usuario, token, isLogado, login, registro, logout }}>

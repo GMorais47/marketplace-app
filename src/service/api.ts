@@ -25,6 +25,25 @@ async function post<T>(path: string, body?: string): Promise<ApiResponse<T>> {
     return await response.json()
 }
 
+async function get<T>(path: string): Promise<ApiResponse<T>> {
+    const response = await fetch(base_url.concat(path), {
+        method: "GET",
+        headers: {
+            "Content-Type": "application/json"
+        },
+    })
+
+    if (!response.ok) {
+        let mensagem = "Erro desconhecido!"
+        const data = await response.json()
+        mensagem = data["mensagem"];
+        return { status: false, mensagem }
+    }
+
+    return await response.json()
+}
+
 export const api = {
-    post
+    post,
+    get
 }

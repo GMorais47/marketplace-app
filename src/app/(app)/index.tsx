@@ -1,0 +1,12 @@
+import { Stack } from "expo-router";
+
+export default function () {
+    return (
+        <Stack>
+            <Stack.Screen name="index" options={{ title: "index" }} />
+            {/* <Stack.Screen name="" options={{ title: "categoria" }} /> */}
+            {/* <Stack.Screen name="" options={{ title: "produto" }} /> */}
+            {/* <Stack.Screen name="" options={{ title: "vendedor" }} /> */}
+        </Stack>
+    )
+}
