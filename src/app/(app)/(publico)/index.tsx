@@ -1,16 +1,11 @@
 import Card from "@/components/card";
+import { useData } from "@/context/data";
 import { api } from "@/service/api";
 import { useRouter } from "expo-router";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { FlatList, Image, ScrollView, Text, TouchableOpacity, useWindowDimensions, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Toast from "react-native-toast-message";
-
-interface Produto {
-    id: string,
-    foto: string | null,
-    nome: string
-}
 
 interface PropsSecao {
     titulo: string,
@@ -27,7 +22,7 @@ function Secao({ titulo, data }: PropsSecao) {
         return (wdScreen - gaps - 20) / 2.6
     }, [wdScreen])
 
-    const hgCard = useMemo(() => (wdCard * 1.8) + 8, [wdCard])
+    // const hgCard = useMemo(() => (wdCard * 1.8) + 8, [wdCard])
 
     return data.length < 1 ? null : (
         <View style={{
@@ -58,7 +53,11 @@ function Secao({ titulo, data }: PropsSecao) {
                     }
 
                     return (
-                        <Card style={{ width: wdCard, height: hgCard, padding: 0, gap: 8 }}>
+                        <Card style={{
+                            width: wdCard,
+                            padding: 0,
+                            gap: 8
+                        }}>
                             <TouchableOpacity
                                 onPress={onNavegar}
                                 style={{ padding: 10, flex: 1 }}
@@ -72,16 +71,31 @@ function Secao({ titulo, data }: PropsSecao) {
                                 />
                                 <Text style={{
                                     fontWeight: "500",
-                                    fontSize: 13
+                                    fontSize: 13,
+                                    lineHeight: 18,
+                                    height: 18,
                                 }}>
                                     {item.nome}
                                 </Text>
                                 <Text style={{
                                     fontStyle: "italic",
                                     fontWeight: "300",
-                                    fontSize: 12
+                                    fontSize: 12,
+                                    lineHeight: 16,
+                                    height: 16
                                 }}>
-                                    Categoria
+                                    {item.categoria.nome}
+                                </Text>
+                                <Text style={{
+                                    fontStyle: "italic",
+                                    fontWeight: "600",
+                                    fontSize: 18,
+                                    lineHeight: 22,
+                                    height: 22,
+                                    textAlign: "right",
+                                    color: "green"
+                                }}>
+                                    {item.preco.toLocaleString("pt-br", { style: "currency", currency: "BRL" })}
                                 </Text>
                             </TouchableOpacity>
                             <TouchableOpacity
@@ -111,23 +125,34 @@ function Secao({ titulo, data }: PropsSecao) {
 }
 
 export default function () {
+    const { categorias } = useData();
     const [maisVendidos, setMaisVendidos] = useState<Produto[]>([]);
 
-    const getMaisVendidos = useCallback(async () => {
+    const getMaisVendidos = async () => {
         try {
-            const response = await api.get<Produto[]>("/produtos");
-            console.log(response.data)
-            setMaisVendidos(response.data!)
+            const produtosAPI = await api.get<ProdutoAPI[]>("/produtos");
+
+            const temp: Produto[] = [];
+
+            for (const prd of produtosAPI.data!) {
+                const categoria = categorias.find(({ id }) => id === prd.categoriaID)
+                if (categoria) {
+                    temp.push({
+                        ...prd,
+                        categoria
+                    })
+                }
+            }
+
+            setMaisVendidos(temp)
         } catch (error) {
             setMaisVendidos([])
         }
-    }, [])
+    }
 
     useEffect(() => {
-        Promise.all([
-            getMaisVendidos()
-        ])
-    }, [])
+        getMaisVendidos()
+    }, [categorias])
 
     return (
         <SafeAreaView style={{ flex: 1 }}>
