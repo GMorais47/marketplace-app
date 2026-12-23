@@ -40,7 +40,7 @@ export default function AuthProvider({ children }: Readonly<{ children: ReactNod
         setToken(response.data!.token);
         setUsuario({})
 
-        router.replace("/(app)")
+        router.replace("/(app)/(publico)")
     }
 
     const registro = async (formData: FormData) => {
@@ -83,7 +83,8 @@ export default function AuthProvider({ children }: Readonly<{ children: ReactNod
     const logout = async () => {
         setUsuario(null)
         setToken(null)
-        router.replace("/(auth)/login")
+        router.replace("/(app)/(publico)")
+        await SecureStore.deleteItemAsync(TOKEN_KEY);
     }
 
     const sso = async () => {

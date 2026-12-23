@@ -9,3 +9,7 @@ interface ProdutoAPI {
 interface Produto extends Omit<ProdutoAPI, "categoriaID"> {
     categoria: Categoria
 }
+
+interface ProdutoCarrinho extends Produto {
+    quantidade: number
+}

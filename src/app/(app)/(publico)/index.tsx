@@ -1,4 +1,5 @@
 import Card from "@/components/card";
+import { useCarrinho } from "@/context/carrinho";
 import { useData } from "@/context/data";
 import { api } from "@/service/api";
 import { useRouter } from "expo-router";
@@ -14,6 +15,7 @@ interface PropsSecao {
 
 function Secao({ titulo, data }: PropsSecao) {
     const { width: wdScreen } = useWindowDimensions();
+    const { add } = useCarrinho();
     const router = useRouter();
 
     const wdCard = useMemo(() => {
@@ -45,6 +47,7 @@ function Secao({ titulo, data }: PropsSecao) {
                     })
 
                     const onAddCarrinho = () => {
+                        add(item, 1)
                         Toast.show({
                             type: "success",
                             text1: "Adicionado!",
